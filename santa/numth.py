@@ -398,17 +398,17 @@ def main_magic(argv):
             first = s
         if r['count'] and (a.shift is not None or s == first or s == a.width):
             ms = f'{r["lo"]}' if r['count'] == 1 else f'{r["lo"]} .. {r["hi"]}'
-            tag = ' (the least shift)' if s == first else ''
+            tag = ' (the least shift)' if a.shift is None and s == first else ''
             tag += ' (multiply-high)' if s == a.width else ''
             print(f'  s = {s:2d}: {r["count"]} multiplier(s): {ms}{tag}')
             if a.lean:
                 _lean_out(a.lean, leancert.magic_lean(num, den, a.max, r['lo'], s,
                                                       f'santa magic --num {num} --den {den} --max {a.max} --shift {s}'))
     if first is None:
-        print(f'  no multiplier below 2^{a.width} works at any shift up to {2 * a.width}')
-    if a.div and a.div > 1:
-        print(f'  x known to be a multiple of {a.div}: one multiply-low by the inverse mod 2^w, no shift '
-              f'(santa jet divexact --d {a.div} --width {a.width})')
+        scope = f'shift {a.shift}' if a.shift is not None else f'any shift up to {2 * a.width}'
+        print(f'  no multiplier below 2^{a.width} works at {scope}')
+    if a.div and a.div > 1 and a.div % 2:
+        print(f'  w-bit x known to be a multiple of {a.div}: one multiply-low by the inverse mod 2^w, no shift')
     return 0
 
 
