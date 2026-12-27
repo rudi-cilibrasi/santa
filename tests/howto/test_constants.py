@@ -45,3 +45,18 @@ def test_what_does_this_lookup_table_stand_for(santa):
 def test_the_least_shuffles_for_a_transpose(santa):
     assert 'least two-source element shuffles for an 8 x 8 transpose: 24' in santa('transpose')
 
+
+def test_magic_single_shift_does_not_claim_a_global_result(santa):
+    command = 'magic --div 100 --max 100000000 --width 64'
+    miss = santa(command + ' --shift 31')
+    assert 'no multiplier below 2^64 works at shift 31' in miss
+    assert 'any shift' not in miss
+    assert 's = 32: 1 multiplier(s): 42949673 (the least shift)' in santa(command)
+    later = santa(command + ' --shift 33')
+    assert 's = 33:' in later and 'least shift' not in later
+
+
+def test_magic_exact_division_hint_needs_an_odd_divisor(santa):
+    assert 'inverse mod' not in santa('magic --div 100 --max 100000000')
+    odd = santa('magic --div 25 --max 25000000')
+    assert 'inverse mod' in odd and 'santa jet' not in odd
